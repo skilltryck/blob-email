@@ -1,0 +1,64 @@
+{
+  "name": "@skilltryck/blob-email",
+  "version": "0.0.0-development",
+  "description": "Email module for Feathers.js with queue and template support",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "bin": {
+    "blob-setup-email": "./bin/setup.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --watch",
+    "prepublishOnly": "npm run build",
+    "semantic-release": "semantic-release"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skilltryck/blob-email.git"
+  },
+  "author": "Skilltryck",
+  "license": "UNLICENSED",
+  "files": [
+    "lib/**/*",
+    "migrations/**/*",
+    "bin/**/*",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@feathersjs/feathers": "^5.0.0",
+    "@feathersjs/knex": "^5.0.0",
+    "knex": "^3.0.0"
+  },
+  "dependencies": {
+    "@feathersjs/errors": "^5.0.0",
+    "mjml": "^4.14.0",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.10.1",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@feathersjs/feathers": "^5.0.0",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.1",
+    "@semantic-release/npm": "^12.0.1",
+    "@semantic-release/release-notes-generator": "^14.1.0",
+    "@types/jest": "^29.5.14",
+    "@types/mjml": "^4.7.1",
+    "@types/node": "^22.12.0",
+    "@types/node-cron": "^3.0.11",
+    "@types/nodemailer": "^6.4.17",
+    "jest": "^29.7.0",
+    "knex": "^3.1.0",
+    "semantic-release": "^24.2.1",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.3"
+  }
+}
