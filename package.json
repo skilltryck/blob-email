@@ -31,19 +31,19 @@
     "README.md"
   ],
   "peerDependencies": {
-    "@feathersjs/feathers": "^5.0.0",
-    "@feathersjs/knex": "^5.0.0",
+    "@feathersjs/feathers": "^5.0.31",
+    "@feathersjs/knex": "^5.0.31",
     "knex": "^3.0.0"
   },
   "dependencies": {
-    "@feathersjs/errors": "^5.0.0",
+    "@feathersjs/errors": "^5.0.31",
     "mjml": "^4.14.0",
     "node-cron": "^3.0.3",
     "nodemailer": "^6.10.1",
     "uuid": "^9.0.1"
   },
   "devDependencies": {
-    "@feathersjs/feathers": "^5.0.0",
+    "@feathersjs/feathers": "^5.0.31",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/git": "^10.0.1",

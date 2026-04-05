@@ -14,7 +14,7 @@ export interface BlobEmailOptions {
 }
 
 export default function blobEmail(options: BlobEmailOptions = {}) {
-  return async (app: Application) => {
+  return (app: Application) => {
     const path = options.path ?? "emails"
     const db = options.db ?? app.get("knex")
 
