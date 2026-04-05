@@ -19,7 +19,9 @@ export default function blobEmail(options: BlobEmailOptions = {}) {
     const db = options.db ?? app.get("knex")
 
     if (!db) {
-      throw new Error("Database connection (Knex) is required. Pass it via options.db or set app.get('knex').")
+      throw new Error(
+        "Database connection (Knex) is required. Pass it via options.db or set app.get('knex').",
+      )
     }
 
     const service = new EmailService({
@@ -38,66 +40,48 @@ export default function blobEmail(options: BlobEmailOptions = {}) {
     app.use(`${path}/templates`, templateService as any)
     app.use(`${path}/attachments`, attachmentService as any)
 
-    app.use(
-      `${path}/actions`,
-      {
-        async create(data: { id: string; action: string; scheduled_at?: string; notes?: string }) {
-          if (!data?.id || !data?.action) {
-            throw new Error("id and action are required")
-          }
-          return service.patch(data.id, data)
-        },
-      } as any,
-    )
+    app.use(`${path}/actions`, {
+      async create(data: { id: string; action: string; scheduled_at?: string; notes?: string }) {
+        if (!data?.id || !data?.action) {
+          throw new Error("id and action are required")
+        }
+        return service.patch(data.id, data)
+      },
+    } as any)
 
-    app.use(
-      `${path}/failed`,
-      {
-        async find() {
-          return service.failed()
-        },
-      } as any,
-    )
+    app.use(`${path}/failed`, {
+      async find() {
+        return service.failed()
+      },
+    } as any)
 
-    app.use(
-      `${path}/logs`,
-      {
-        async find(params: any) {
-          return service.logs(params)
-        },
-      } as any,
-    )
+    app.use(`${path}/logs`, {
+      async find(params: any) {
+        return service.logs(params)
+      },
+    } as any)
 
-    app.use(
-      `${path}/recipients`,
-      {
-        async find(params: any) {
-          const emailId = params?.query?.email_id
-          if (!emailId || typeof emailId !== "string") {
-            throw new Error("email_id query parameter is required")
-          }
-          return service.recipients(emailId)
-        },
-      } as any,
-    )
+    app.use(`${path}/recipients`, {
+      async find(params: any) {
+        const emailId = params?.query?.email_id
+        if (!emailId || typeof emailId !== "string") {
+          throw new Error("email_id query parameter is required")
+        }
+        return service.recipients(emailId)
+      },
+    } as any)
 
-    app.use(
-      `${path}/track/open`,
-      {
-        async create(data: { emailId: string; recipientId: string }) {
-          return service.trackOpen(data.emailId, data.recipientId)
-        },
-      } as any,
-    )
+    app.use(`${path}/track/open`, {
+      async create(data: { emailId: string; recipientId: string }) {
+        return service.trackOpen(data.emailId, data.recipientId)
+      },
+    } as any)
 
-    app.use(
-      `${path}/track/click`,
-      {
-        async create(data: { emailId: string; recipientId: string; redirect?: string }) {
-          return service.trackClick(data.emailId, data.recipientId, data.redirect)
-        },
-      } as any,
-    )
+    app.use(`${path}/track/click`, {
+      async create(data: { emailId: string; recipientId: string; redirect?: string }) {
+        return service.trackClick(data.emailId, data.recipientId, data.redirect)
+      },
+    } as any)
 
     // Native HTTP routes for tracking pixel and redirect behavior.
     if (options.registerHttpTrackingRoutes !== false) {
@@ -112,7 +96,6 @@ export default function blobEmail(options: BlobEmailOptions = {}) {
           res.status(404).end()
         }
       })
-
       ;(app as any).use(`${path}/track/click/:emailId/:recipientId`, async (req: any, res: any) => {
         try {
           const redirect = typeof req.query?.redirect === "string" ? req.query.redirect : undefined
