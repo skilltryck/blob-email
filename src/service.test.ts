@@ -152,6 +152,48 @@ describe("EmailService", () => {
     expect(result.location).toBe("https://example.com")
   })
 
+  it("normalizes ISO scheduled_at values for queue updates", async () => {
+    const update = jest.fn().mockResolvedValue(1)
+    const dbMock: any = (table: string) => {
+      if (table === "emails") {
+        return {
+          where: () => ({ update }),
+        }
+      }
+
+      return {
+        where: () => ({ first: async () => undefined }),
+      }
+    }
+    dbMock.fn = { now: jest.fn(() => "DB_NOW") }
+
+    const service = new EmailService({ db: dbMock, config: {} })
+    jest.spyOn(service, "get").mockResolvedValue({ id: "e1", status: "draft" } as any)
+    jest.spyOn(service as any, "addLog").mockResolvedValue(undefined)
+
+    await service.queueEmail("e1", "2026-04-06T08:33:04.194Z")
+
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({
+      status: "queued",
+      scheduled_at: "2026-04-06 08:33:04",
+      updated_at: "DB_NOW",
+    }))
+  })
+
+  it("sendNow queues immediately without ISO datetime suffix", async () => {
+    const service = new EmailService({ db: {} as any, config: {} })
+    const queueSpy = jest.spyOn(service, "queueEmail").mockResolvedValue({ id: "e1" } as any)
+    const processSpy = jest.spyOn(service, "processQueue").mockResolvedValue({ processed: 1, sent: 1, failed: 0 })
+    const getSpy = jest.spyOn(service, "get").mockResolvedValue({ id: "e1", status: "sent" } as any)
+
+    const result = await service.sendNow("e1")
+
+    expect(queueSpy).toHaveBeenCalledWith("e1")
+    expect(processSpy).toHaveBeenCalledWith({ ids: ["e1"] })
+    expect(result.id).toBe("e1")
+    expect(getSpy).toHaveBeenCalled()
+  })
+
   it("returns mapped recipients list", async () => {
     const dbMock: any = (table: string) => {
       if (table === "email_recipients") {

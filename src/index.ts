@@ -1,9 +1,13 @@
-import type { Application } from "@feathersjs/feathers"
 import type { Knex } from "knex"
 import { EmailService, type BlobEmailConfig } from "./service"
 import { EmailTemplateService } from "./template-service"
 import { EmailAttachmentService } from "./attachment-service"
 import { startEmailQueueScheduler } from "./schedulers/email-queue"
+
+type FeathersLikeApp = {
+  use: (path: string, service: any) => any
+  get: (name: string) => any
+}
 
 export interface BlobEmailOptions {
   path?: string
@@ -14,7 +18,7 @@ export interface BlobEmailOptions {
 }
 
 export default function blobEmail(options: BlobEmailOptions = {}) {
-  return (app: Application) => {
+  return (app: FeathersLikeApp) => {
     const path = options.path ?? "emails"
     const db = options.db ?? app.get("knex")
 

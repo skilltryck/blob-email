@@ -59,6 +59,29 @@ export class EmailService {
     return value as T
   }
 
+  private normalizeDateTime(value?: string | Date | null) {
+    if (value == null) {
+      return this.db.fn.now()
+    }
+
+    if (typeof value === "string") {
+      const normalized = value.trim()
+
+      if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(normalized)) {
+        return normalized
+      }
+
+      const parsed = new Date(normalized)
+      if (!Number.isNaN(parsed.getTime())) {
+        return parsed.toISOString().slice(0, 19).replace("T", " ")
+      }
+
+      return normalized.replace("T", " ").replace("Z", "").slice(0, 19)
+    }
+
+    return value.toISOString().slice(0, 19).replace("T", " ")
+  }
+
   private normalizeEmailRow(row: any): EmailRecord {
     return {
       ...row,
@@ -368,6 +391,7 @@ export class EmailService {
       template_variables: JSON.stringify(email.template_variables ?? {}),
       attachment_ids: JSON.stringify(email.attachment_ids ?? []),
       metadata: JSON.stringify(email.metadata ?? {}),
+      scheduled_at: email.scheduled_at == null ? null : this.normalizeDateTime(email.scheduled_at),
     })
 
     await this.syncRecipients(email)
@@ -441,9 +465,11 @@ export class EmailService {
       throw new BadRequest("Only draft or failed emails can be queued")
     }
 
+    const normalizedScheduledAt = this.normalizeDateTime(scheduledAt)
+
     await this.db("emails").where({ id }).update({
       status: "queued",
-      scheduled_at: scheduledAt || this.db.fn.now(),
+      scheduled_at: normalizedScheduledAt,
       updated_at: this.db.fn.now(),
     })
 
@@ -522,7 +548,7 @@ export class EmailService {
   }
 
   async sendNow(id: string) {
-    await this.queueEmail(id, new Date().toISOString())
+    await this.queueEmail(id)
     await this.processQueue({ ids: [id] })
     return this.get(id)
   }
